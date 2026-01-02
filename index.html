@@ -1,0 +1,1220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2026 Chain Tracker</title>
+  <style>
+    :root{
+      --bg:#ffffff;
+      --fg:#0b0b0b;
+      --muted:#6b6b6b;
+      --line:#e7e7e7;
+      --card:#fafafa;
+      --border:#e9e9e9;
+
+      --done:#19a45b;
+      --miss:#e03b3b;
+      --stain:#0b0b0b;
+      --today:#2f6feb;
+      --future:#cfcfcf;
+
+      --shadow: 0 10px 34px rgba(0,0,0,.06);
+      --radius:18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--fg);line-height:1.25;}
+    .wrap{max-width:980px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:12px;}
+
+    header{
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:#fff;
+      box-shadow:var(--shadow);
+      padding:12px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+    .title{font-size:16px;font-weight:820;letter-spacing:.2px;margin:0;}
+    .sub{font-size:11.5px;color:var(--muted)}
+    .stats{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;}
+    .pill{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:999px;
+      padding:6px 9px;
+      font-size:11.5px;
+      color:var(--muted);
+      white-space:nowrap;
+    }
+    .pill b{color:var(--fg);}
+
+    .panel{
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:#fff;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+    }
+    .panel-head{
+      padding:10px 12px;
+      border-bottom:1px solid var(--border);
+      background:var(--card);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .panel-head h2{margin:0;font-size:12.5px;font-weight:880;letter-spacing:.2px;}
+    .panel-body{padding:12px;overflow:visible;}
+
+    .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+    .chip{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:999px;
+      padding:6px 9px;
+      font-size:12px;
+      color:var(--muted);
+      cursor:pointer;
+      user-select:none;
+    }
+    .chip.active{background:#111;color:#fff;border-color:transparent}
+    .chip:hover{border-color:#cfcfcf}
+    .iconbtn{
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--muted);
+      width:34px;height:34px;
+      border-radius:999px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      user-select:none;
+      font-size:16px;
+      line-height:1;
+    }
+    .iconbtn:hover{border-color:#cfcfcf;color:#111}
+
+    .form{display:grid;gap:10px;}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+    .field{display:flex;flex-direction:column;gap:6px;}
+    .field label{font-size:11px;color:var(--muted);}
+    .field input{
+      font-size:13px;
+      padding:9px 10px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      outline:none;
+      background:#fff;
+      color:var(--fg);
+    }
+    .field input:focus{border-color:#cfcfcf}
+
+    .table{
+      border:1px solid var(--border);
+      border-radius:16px;
+      overflow:hidden;
+      background:#fff;
+    }
+    .thead,.trow{
+      display:grid;
+      grid-template-columns: 1.4fr .8fr .8fr;
+      gap:0;
+      align-items:center;
+    }
+    .thead{
+      background:var(--card);
+      border-bottom:1px solid var(--border);
+      font-size:11px;
+      color:var(--muted);
+      padding:8px 10px;
+    }
+    .trow{
+      padding:8px 10px;
+      border-bottom:1px solid var(--border);
+    }
+    .trow:last-child{border-bottom:0}
+    .actname{
+      font-size:12.5px;
+      font-weight:750;
+      color:#111;
+      cursor:pointer;
+      user-select:none;
+    }
+    .actname small{
+      font-weight:650;
+      color:var(--muted);
+      margin-left:8px;
+      font-family:var(--mono);
+      font-size:11px;
+    }
+    .num{
+      width:100%;
+      padding:8px 9px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      font-size:12.5px;
+      outline:none;
+      background:#fff;
+    }
+    .num:focus{border-color:#cfcfcf}
+
+    .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:2px;}
+    button{
+      appearance:none;border:1px solid var(--border);background:#fff;color:var(--fg);
+      padding:9px 11px;border-radius:14px;cursor:pointer;font-size:12.5px;font-weight:680;
+    }
+    button:hover{border-color:#cfcfcf}
+    .primary{background:var(--fg);color:#fff;border-color:transparent;}
+    .danger{border-color:rgba(224,59,59,.25);color:#b10f0f;background:rgba(224,59,59,.06);}
+
+    .chainbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+    .seg{display:flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:#fff;}
+    .seg button{
+      border:0;border-right:1px solid var(--border);border-radius:0;
+      padding:7px 10px;font-size:12px;font-weight:740;background:#fff;color:var(--muted);
+    }
+    .seg button:last-child{border-right:0;}
+    .seg button.active{background:#111;color:#fff;}
+    select{
+      font-size:12.5px;padding:7px 10px;border:1px solid var(--border);
+      border-radius:999px;background:#fff;color:var(--fg);outline:none;
+    }
+
+    .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center;}
+    .legend-item{display:flex;align-items:center;gap:6px}
+    .dot{width:10px;height:10px;border-radius:999px;background:var(--future);border:1px solid rgba(0,0,0,.06);}
+    .dot.done{background:var(--done);border-color:transparent}
+    .dot.miss{background:var(--miss);border-color:transparent}
+    .dot.stain{background:var(--stain);border-color:transparent}
+    .dot.today{background:var(--today);border-color:transparent}
+
+    #chainPanel .panel-body{
+      padding:0;
+      max-height: 52vh;
+      overflow:auto;
+    }
+
+    .chain-wrap{position:relative;}
+    .dow{
+      display:grid;
+      grid-template-columns:56px repeat(7,1fr);
+      gap:8px;
+      padding:10px 12px 0 12px;
+      font-size:11px;color:var(--muted);
+      position:sticky; top:0;
+      background:#fff;
+      z-index:3;
+    }
+    .dow div{
+      text-align:center;
+      display:flex;justify-content:center;align-items:center;
+    }
+    .dow div:first-child{justify-content:flex-start;text-align:left;}
+    .grid{
+      padding:10px 12px 12px 12px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      position:relative;
+      z-index:1;
+      background:#fff;
+    }
+    .week{
+      display:grid;
+      grid-template-columns:56px repeat(7,1fr);
+      gap:8px;
+      align-items:start;
+      position:relative;
+      z-index:1;
+    }
+    .wlabel{font-family:var(--mono);font-size:11px;color:var(--muted);padding-top:6px;padding-left:2px;}
+    .cells{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;grid-column:2 / span 7;}
+    .cell{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:40px;}
+
+    .node,.empty-node{width:22px;height:22px;border-radius:999px;display:flex;align-items:center;justify-content:center;}
+    .node{
+      border:1px solid var(--border);
+      background:#fff;
+      font-size:10px;
+      font-weight:880;
+      cursor:pointer;
+      user-select:none;
+      position:relative;
+      z-index:2;
+      transition:transform .08s ease, border-color .08s ease;
+    }
+    .node:hover{transform:translateY(-1px);border-color:#cfcfcf;}
+    .node.future{background:#fff;border-color:var(--future);color:#111;}
+    .node.done{background:var(--done);border-color:transparent;color:#fff;}
+    .node.miss{background:var(--miss);border-color:transparent;color:#fff;}
+    .node.stain{background:var(--stain);border-color:transparent;color:#fff;}
+    .node.today-ring{outline:2px solid rgba(47,111,235,.35);outline-offset:2px;}
+    .node.selected{outline:2px solid rgba(0,0,0,.32);outline-offset:2px;}
+
+    .date-label{font-family:var(--mono);font-size:10px;color:var(--muted);line-height:1;}
+    .date-label.empty{opacity:.18}
+    .empty-node{border:1px solid var(--border);opacity:.10;cursor:default;}
+
+    .chain-svg{
+      position:absolute;inset:0;width:100%;height:100%;
+      z-index:0;pointer-events:none;
+    }
+    .chain-svg path{
+      stroke:var(--line);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round;
+    }
+
+    .modal{
+      position:fixed; inset:0;
+      background:rgba(0,0,0,.35);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+      z-index:1000;
+    }
+    .modal.show{display:flex;}
+    .modal-card{
+      width:min(680px, 96vw);
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:0 18px 60px rgba(0,0,0,.18);
+      overflow:hidden;
+    }
+    .modal-head{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      padding:12px 12px;
+      border-bottom:1px solid var(--border);
+      background:var(--card);
+    }
+    .modal-title{font-weight:880; font-size:13px; letter-spacing:.2px;}
+    .xbtn{
+      border:1px solid var(--border);
+      background:#fff;
+      width:34px;height:34px;
+      border-radius:999px;
+      cursor:pointer;
+      color:var(--muted);
+      display:flex; align-items:center; justify-content:center;
+      font-size:14px;
+    }
+    .xbtn:hover{border-color:#cfcfcf;color:#111}
+    .modal-body{
+      padding:12px;
+      max-height:56vh;
+      overflow:auto;
+    }
+    .alist{display:flex; flex-direction:column; gap:8px;}
+    .arow{
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:10px;
+      display:grid;
+      grid-template-columns: 34px 1fr 110px 34px;
+      gap:8px;
+      align-items:center;
+      background:#fff;
+    }
+    .star{
+      width:34px;height:34px;border-radius:999px;
+      border:1px solid var(--border);
+      background:#fff;
+      cursor:pointer;
+      display:flex;align-items:center;justify-content:center;
+      color:var(--muted);
+      font-size:15px;
+      user-select:none;
+    }
+    .star.active{background:#111;color:#fff;border-color:transparent}
+    .trash{
+      width:34px;height:34px;border-radius:999px;
+      border:1px solid rgba(224,59,59,.25);
+      background:rgba(224,59,59,.06);
+      cursor:pointer;
+      display:flex;align-items:center;justify-content:center;
+      color:#b10f0f;
+      font-size:15px;
+      user-select:none;
+    }
+    .trash:hover{border-color:rgba(224,59,59,.5)}
+    .mname,.mgoal{
+      width:100%;
+      padding:9px 10px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      font-size:13px;
+      outline:none;
+      background:#fff;
+    }
+    .mgoal{font-family:var(--mono);}
+    .mname:focus,.mgoal:focus{border-color:#cfcfcf}
+    .modal-actions{
+      padding:12px;
+      border-top:1px solid var(--border);
+      display:flex;
+      gap:8px;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      background:#fff;
+    }
+    .modal-actions .left, .modal-actions .right{
+      display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+    }
+    .hint{font-size:11.5px;color:var(--muted);padding:0 2px;}
+
+    .toast{
+      position:fixed;left:50%;bottom:16px;transform:translateX(-50%);
+      background:#111;color:#fff;padding:10px 12px;border-radius:12px;
+      font-size:12px;opacity:0;pointer-events:none;transition:opacity .15s ease;max-width:92vw;z-index:999;
+    }
+    .toast.show{opacity:1}
+
+    @media (max-width: 720px){
+      .wrap{padding:12px;}
+      header{padding:10px 12px;}
+      .row2{grid-template-columns:1fr;}
+      .thead,.trow{grid-template-columns: 1.2fr .9fr .9fr;}
+      .dow{grid-template-columns:44px repeat(7,1fr);gap:6px;padding-left:10px;padding-right:10px;}
+      .week{grid-template-columns:44px repeat(7,1fr);gap:6px;}
+      .cells{gap:6px;}
+      .grid{padding-left:10px;padding-right:10px;}
+      .node,.empty-node{width:20px;height:20px;font-size:9px;}
+      .date-label{font-size:9px;}
+      #chainPanel .panel-body{max-height: 54vh;}
+      .arow{grid-template-columns:34px 1fr 94px 34px;}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="title">2026 Chain Tracker</div>
+        <div class="sub" id="activeLabel"></div>
+      </div>
+      <div class="stats" id="stats"></div>
+    </header>
+
+    <section class="panel" id="activityPanel">
+      <div class="panel-head">
+        <h2>Activities</h2>
+        <div class="chips" id="chips"></div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="iconbtn" id="addActBtn" title="Add activity">+</div>
+          <div class="iconbtn" id="manageBtn" title="Manage activities">⚙</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="dailyPanel">
+      <div class="panel-head">
+        <h2>Daily Log</h2>
+        <div class="mono" id="selectedBadge" style="font-size:12px;color:var(--muted);"></div>
+      </div>
+      <div class="panel-body">
+        <form class="form" id="form" autocomplete="off">
+          <div class="row2">
+            <div class="field">
+              <label>Date</label>
+              <input id="dateInput" type="date" />
+            </div>
+            <div class="field">
+              <label>Quick note (optional)</label>
+              <input id="noteInput" type="text" />
+            </div>
+          </div>
+
+          <div class="table" id="actTable">
+            <div class="thead">
+              <div>Activity</div>
+              <div>Goal</div>
+              <div>Done</div>
+            </div>
+            <div id="actRows"></div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" type="submit">Save</button>
+            <button type="button" id="clearBtn" class="danger">Clear day</button>
+            <button type="button" id="exportBtn">Export</button>
+            <button type="button" id="importBtn">Import</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel" id="chainPanel">
+      <div class="panel-head">
+        <div class="chainbar">
+          <h2>Chain</h2>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <div class="seg" aria-label="Chain view">
+              <button type="button" id="btnWeek">Week</button>
+              <button type="button" id="btnMonth">Month</button>
+              <button type="button" id="btnYear">Year</button>
+            </div>
+            <select id="monthSelect" style="display:none;"></select>
+          </div>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="dot done"></span>Done</span>
+          <span class="legend-item"><span class="dot miss"></span>Missed</span>
+          <span class="legend-item"><span class="dot stain"></span>Black</span>
+          <span class="legend-item"><span class="dot"></span>Future</span>
+          <span class="legend-item"><span class="dot today"></span>Today</span>
+        </div>
+      </div>
+
+      <div class="panel-body" id="chainBody">
+        <div class="chain-wrap">
+          <div class="dow">
+            <div></div>
+            <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+          </div>
+
+          <div class="grid" id="grid">
+            <svg class="chain-svg" id="chainSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path id="chainPath" d=""></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Manage activities">
+      <div class="modal-head">
+        <div class="modal-title">Manage activities</div>
+        <button class="xbtn" id="closeModal" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="hint">Top: activities • Bottom: actions</div>
+        <div class="alist" id="modalList" style="margin-top:10px;"></div>
+      </div>
+      <div class="modal-actions">
+        <div class="left">
+          <button type="button" id="modalAdd">Add activity</button>
+        </div>
+        <div class="right">
+          <button type="button" class="primary" id="modalSave">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const APP_KEY = "chain_tracker_2026_multi_v2";
+  const YEAR = 2026;
+
+  const state = loadState();
+  const ui = {
+    activeLabel: document.getElementById("activeLabel"),
+    stats: document.getElementById("stats"),
+    chips: document.getElementById("chips"),
+    addActBtn: document.getElementById("addActBtn"),
+    manageBtn: document.getElementById("manageBtn"),
+
+    form: document.getElementById("form"),
+    selectedBadge: document.getElementById("selectedBadge"),
+    dateInput: document.getElementById("dateInput"),
+    noteInput: document.getElementById("noteInput"),
+    actRows: document.getElementById("actRows"),
+    clearBtn: document.getElementById("clearBtn"),
+    exportBtn: document.getElementById("exportBtn"),
+    importBtn: document.getElementById("importBtn"),
+
+    grid: document.getElementById("grid"),
+    chainBody: document.getElementById("chainBody"),
+    chainSvg: document.getElementById("chainSvg"),
+    chainPath: document.getElementById("chainPath"),
+
+    btnWeek: document.getElementById("btnWeek"),
+    btnMonth: document.getElementById("btnMonth"),
+    btnYear: document.getElementById("btnYear"),
+    monthSelect: document.getElementById("monthSelect"),
+
+    modal: document.getElementById("modal"),
+    modalList: document.getElementById("modalList"),
+    closeModal: document.getElementById("closeModal"),
+    modalAdd: document.getElementById("modalAdd"),
+    modalSave: document.getElementById("modalSave"),
+
+    toast: document.getElementById("toast"),
+  };
+
+  if (!state.settings) state.settings = {};
+  if (!state.activities || !Array.isArray(state.activities)) state.activities = [];
+  if (!state.records || typeof state.records !== "object") state.records = {};
+  if (!state.settings.view) state.settings.view = "week";
+  if (!state.settings.month) state.settings.month = "01";
+
+  if (state.activities.length === 0){
+    state.activities = [
+      {id: uid(), name:"Reading", defaultGoal:10},
+      {id: uid(), name:"Workout", defaultGoal:30},
+      {id: uid(), name:"Study", defaultGoal:60},
+      {id: uid(), name:"Writing", defaultGoal:500},
+      {id: uid(), name:"Walk", defaultGoal:5000},
+    ];
+  }
+
+  state.settings.activeActivityId = state.settings.activeActivityId || state.activities[0].id;
+
+  const todayKey = localDateKey(new Date());
+  const defaultSelected = todayKey.startsWith(YEAR + "-") ? todayKey : `${YEAR}-01-01`;
+  state.settings.selectedDate = state.settings.selectedDate || defaultSelected;
+
+  const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  ui.monthSelect.innerHTML = "";
+  monthNames.forEach((m,i)=>{
+    const opt=document.createElement("option");
+    opt.value=String(i+1).padStart(2,"0");
+    opt.textContent=m;
+    ui.monthSelect.appendChild(opt);
+  });
+  ui.monthSelect.value = state.settings.month;
+
+  ui.btnWeek.addEventListener("click", ()=>setView("week"));
+  ui.btnMonth.addEventListener("click", ()=>setView("month"));
+  ui.btnYear.addEventListener("click", ()=>setView("year"));
+  ui.monthSelect.addEventListener("change", ()=>{
+    state.settings.month = ui.monthSelect.value;
+    saveState();
+    rerender();
+  });
+
+  ui.addActBtn.addEventListener("click", () => openModal(true));
+  ui.manageBtn.addEventListener("click", () => openModal(false));
+
+  ui.dateInput.addEventListener("change", ()=>{
+    const k=ui.dateInput.value; if(!k) return;
+    state.settings.selectedDate = k;
+    saveState();
+    rerender();
+  });
+
+  ui.form.addEventListener("submit", (e)=>{
+    e.preventDefault();
+    const dateKey = ui.dateInput.value;
+    if (!dateKey) return;
+
+    const day = state.records[dateKey] || { note:"", byActivity:{} };
+    day.note = (ui.noteInput.value || "").trim();
+    if (!day.byActivity) day.byActivity = {};
+
+    for (const act of state.activities){
+      const gEl = document.getElementById(`g_${act.id}`);
+      const dEl = document.getElementById(`d_${act.id}`);
+      const goal = clamp(toInt(gEl?.value, act.defaultGoal), 0, 999999);
+      const done = clamp(toInt(dEl?.value, 0), 0, 999999);
+      day.byActivity[act.id] = { goal, done };
+    }
+
+    state.records[dateKey] = day;
+    saveState();
+    rerender();
+    toast("Saved.");
+  });
+
+  ui.clearBtn.addEventListener("click", ()=>{
+    const dateKey = ui.dateInput.value;
+    if(!dateKey) return;
+    if(state.records[dateKey]){
+      delete state.records[dateKey];
+      saveState();
+      rerender();
+      toast("Cleared.");
+    }
+  });
+
+  ui.exportBtn.addEventListener("click", ()=>{
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "chain_tracker_2026_backup.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  ui.importBtn.addEventListener("click", async ()=>{
+    const input=document.createElement("input");
+    input.type="file"; input.accept="application/json";
+    input.onchange = async ()=>{
+      const file=input.files?.[0]; if(!file) return;
+      const text=await file.text();
+      try{
+        const obj=JSON.parse(text);
+        if(!obj || typeof obj!=="object") throw new Error("bad");
+        localStorage.setItem(APP_KEY, JSON.stringify(obj));
+        location.reload();
+      }catch(e){
+        toast("Import failed.");
+      }
+    };
+    input.click();
+  });
+
+  const ro = new ResizeObserver(()=>requestAnimationFrame(drawConnectors));
+  ro.observe(ui.grid);
+  ui.chainBody.addEventListener("scroll", ()=>requestAnimationFrame(drawConnectors), {passive:true});
+
+  ui.closeModal.addEventListener("click", closeModal);
+  ui.modal.addEventListener("click", (e)=>{ if (e.target === ui.modal) closeModal(); });
+  window.addEventListener("keydown", (e)=>{ if (e.key === "Escape" && ui.modal.classList.contains("show")) closeModal(); });
+
+  ui.modalAdd.addEventListener("click", ()=>{
+    if (!modalDraft) return;
+    if (modalDraft.length >= 12){ toast("Max 12 activities."); return; }
+    modalDraft.push({ id: uid(), name: "New activity", defaultGoal: 10, _active:false });
+    renderModalList();
+    focusLastModalName();
+  });
+
+  ui.modalSave.addEventListener("click", saveModal);
+
+  saveState();
+  rerender();
+
+  function setView(v){
+    state.settings.view = v;
+    saveState();
+    rerender();
+  }
+
+  function setActiveActivity(id){
+    state.settings.activeActivityId = id;
+    saveState();
+    rerender();
+  }
+
+  function computeTimelineForActivity(activityId){
+    const today = new Date();
+    const todayKey = localDateKey(today);
+
+    const yearStart = makeUTCDate(YEAR, 1, 1);
+    const yearEnd   = makeUTCDate(YEAR, 12, 31);
+    const dates = generateDateKeysBetweenUTC(yearStart, yearEnd);
+
+    const act = state.activities.find(a => a.id === activityId);
+    const defGoal = act ? act.defaultGoal : 0;
+
+    const timeline = {};
+    let prevMissed = null;
+
+    for (const d of dates){
+      const isFuture = (d > todayKey);
+
+      const day = state.records[d] || null;
+      const entry = day?.byActivity?.[activityId] || null;
+
+      const goal = (entry && Number.isFinite(entry.goal)) ? entry.goal : defGoal;
+      const done = (entry && Number.isFinite(entry.done)) ? entry.done : 0;
+
+      const penaltyActive = (!!prevMissed);
+      const required = goal * (penaltyActive ? 2 : 1);
+
+      if (isFuture){
+        if (entry){
+          const met = done >= required;
+          timeline[d] = {dateKey:d, goal, done, required, status: met ? "done" : "miss", penaltyActive:false};
+        } else {
+          timeline[d] = {dateKey:d, goal, done, required, status:"future", penaltyActive:false};
+        }
+        continue;
+      }
+
+      const met = done >= required;
+
+      if (met){
+        timeline[d] = {dateKey:d, goal, done, required, status:"done", penaltyActive};
+        if (prevMissed){
+          if (timeline[prevMissed]) timeline[prevMissed].status = "miss";
+          prevMissed = null;
+        }
+      } else {
+        timeline[d] = {dateKey:d, goal, done, required, status:"miss", penaltyActive};
+        if (prevMissed){
+          if (timeline[prevMissed]) timeline[prevMissed].status = "stain";
+        }
+        prevMissed = d;
+      }
+    }
+
+    return { timeline, todayKey };
+  }
+
+  function rerender(){
+    const active = getActiveActivity();
+    if (!active) return;
+
+    ui.activeLabel.textContent = active.name;
+
+    renderChips(active.id);
+    renderDaily(active.id);
+    renderStats(active.id);
+    renderChain(active.id);
+
+    updateViewButtons();
+    requestAnimationFrame(drawConnectors);
+  }
+
+  function renderChips(activeId){
+    ui.chips.innerHTML = "";
+    for (const act of state.activities){
+      const c = document.createElement("div");
+      c.className = "chip" + (act.id === activeId ? " active" : "");
+      c.textContent = act.name;
+      c.title = `Default goal: ${act.defaultGoal}`;
+      c.addEventListener("click", ()=>setActiveActivity(act.id));
+      ui.chips.appendChild(c);
+    }
+  }
+
+  function renderDaily(activeId){
+    const sel = state.settings.selectedDate || `${YEAR}-01-01`;
+    ui.selectedBadge.textContent = sel;
+    ui.dateInput.value = sel;
+
+    const day = state.records[sel] || {note:"", byActivity:{}};
+    ui.noteInput.value = day.note || "";
+
+    ui.actRows.innerHTML = "";
+    for (const act of state.activities){
+      const row = document.createElement("div");
+      row.className = "trow";
+
+      const name = document.createElement("div");
+      name.className = "actname";
+      name.textContent = act.name;
+      name.addEventListener("click", ()=>setActiveActivity(act.id));
+
+      const entry = day.byActivity?.[act.id] || null;
+      const goalVal = (entry && Number.isFinite(entry.goal)) ? entry.goal : act.defaultGoal;
+      const doneVal = (entry && Number.isFinite(entry.done)) ? entry.done : 0;
+
+      const goal = document.createElement("input");
+      goal.className = "num";
+      goal.type = "number"; goal.min = "0"; goal.step = "1";
+      goal.id = `g_${act.id}`;
+      goal.value = String(goalVal);
+
+      const done = document.createElement("input");
+      done.className = "num";
+      done.type = "number"; done.min = "0"; done.step = "1";
+      done.id = `d_${act.id}`;
+      done.value = String(doneVal);
+
+      if (act.id === activeId){
+        const small = document.createElement("small");
+        small.textContent = "active";
+        name.appendChild(small);
+      }
+
+      row.appendChild(name);
+      row.appendChild(goal);
+      row.appendChild(done);
+      ui.actRows.appendChild(row);
+    }
+  }
+
+  function renderStats(activityId){
+    const { timeline } = computeTimelineForActivity(activityId);
+
+    const keys = Object.keys(timeline).filter(k => k.startsWith(YEAR+"-"));
+    let totalDone = 0, doneDays = 0, missDays = 0, blackDays = 0;
+
+    for (const k of keys){
+      const t = timeline[k];
+      if (!t) continue;
+      if (t.status === "future") continue;
+      totalDone += (t.done || 0);
+      if (t.status === "done") doneDays++;
+      if (t.status === "miss") missDays++;
+      if (t.status === "stain") blackDays++;
+    }
+
+    ui.stats.innerHTML = "";
+    ui.stats.appendChild(pill(`Done <b>${formatInt(totalDone)}</b>`));
+    ui.stats.appendChild(pill(`Days <b>${formatInt(doneDays)}</b>`));
+    ui.stats.appendChild(pill(`Missed <b>${formatInt(missDays)}</b>`));
+    ui.stats.appendChild(pill(`Black <b>${formatInt(blackDays)}</b>`));
+  }
+
+  function renderChain(activityId){
+    const { timeline, todayKey } = computeTimelineForActivity(activityId);
+    const selected = state.settings.selectedDate;
+
+    const weeks = generateWeeksForYearUTC(YEAR);
+
+    let filteredWeeks = weeks;
+
+    if (state.settings.view === "month"){
+      const m = String(state.settings.month).padStart(2,"0");
+      filteredWeeks = weeks.filter(w => w.some(k => k.startsWith(`${YEAR}-${m}-`)));
+    } else if (state.settings.view === "week"){
+      const sel = selected || `${YEAR}-01-01`;
+      filteredWeeks = weeks.filter(w => w.includes(sel));
+      if (filteredWeeks.length === 0) filteredWeeks = weeks.slice(0,1);
+    }
+
+    ui.grid.querySelectorAll(".week").forEach(el => el.remove());
+
+    filteredWeeks.forEach((weekKeys) => {
+      const row = document.createElement("div");
+      row.className = "week";
+
+      const label = document.createElement("div");
+      label.className = "wlabel";
+      label.textContent = `W${String(isoWeekNumberUTC(parseKeyUTC(weekKeys.find(k => k.startsWith(YEAR+"-")) || `${YEAR}-01-01`))).padStart(2,"0")}`;
+      row.appendChild(label);
+
+      const cells = document.createElement("div");
+      cells.className = "cells";
+
+      weekKeys.forEach((k) => {
+        const cell = document.createElement("div");
+        cell.className = "cell";
+
+        if (!k.startsWith(YEAR+"-")){
+          const n = document.createElement("div");
+          n.className = "empty-node";
+          const dl = document.createElement("div");
+          dl.className = "date-label empty";
+          dl.textContent = "";
+          cell.appendChild(n);
+          cell.appendChild(dl);
+        } else {
+          const t = timeline[k];
+          const status = t ? t.status : "future";
+
+          const n = document.createElement("div");
+          n.className = "node";
+          n.dataset.dateKey = k;
+
+          if (status === "done") n.classList.add("done");
+          else if (status === "miss") n.classList.add("miss");
+          else if (status === "stain") n.classList.add("stain");
+          else n.classList.add("future");
+
+          if (k === todayKey) n.classList.add("today-ring");
+          if (k === selected) n.classList.add("selected");
+
+          n.textContent = String(Number(k.slice(-2)));
+
+          const goal = t?.goal ?? 0;
+          const required = t?.required ?? goal;
+          const done = t?.done ?? 0;
+          n.title = `${k} | Goal ${goal} | Required ${required} | Done ${done}`;
+
+          n.addEventListener("click", () => {
+            state.settings.selectedDate = k;
+            saveState();
+            rerender();
+          });
+
+          const dl = document.createElement("div");
+          dl.className = "date-label";
+          dl.textContent = k.slice(5);
+
+          cell.appendChild(n);
+          cell.appendChild(dl);
+        }
+        cells.appendChild(cell);
+      });
+
+      row.appendChild(cells);
+      ui.grid.appendChild(row);
+    });
+  }
+
+  function updateViewButtons(){
+    ui.btnWeek.classList.toggle("active", state.settings.view === "week");
+    ui.btnMonth.classList.toggle("active", state.settings.view === "month");
+    ui.btnYear.classList.toggle("active", state.settings.view === "year");
+    ui.monthSelect.style.display = (state.settings.view === "month") ? "" : "none";
+    ui.monthSelect.value = state.settings.month;
+  }
+
+  function drawConnectors(){
+    const nodes = Array.from(ui.grid.querySelectorAll(".node[data-date-key]"));
+    if (!nodes.length){ ui.chainPath.setAttribute("d",""); return; }
+
+    const map = new Map(nodes.map(n => [n.dataset.dateKey, n]));
+    const visibleKeys = Array.from(map.keys()).sort();
+
+    const rectWrap = ui.grid.getBoundingClientRect();
+    const w = Math.max(10, rectWrap.width);
+    const h = Math.max(10, rectWrap.height);
+    ui.chainSvg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+
+    let d = "";
+    for (let i=0;i<visibleKeys.length-1;i++){
+      const aKey = visibleKeys[i];
+      const bKey = visibleKeys[i+1];
+      if (!isNextDayUTC(aKey, bKey)) continue;
+
+      const a = map.get(aKey);
+      const b = map.get(bKey);
+      if (!a || !b) continue;
+
+      const pa = centerOf(a, rectWrap);
+      const pb = centerOf(b, rectWrap);
+
+      d += `M ${pa.x} ${pa.y} L ${pb.x} ${pb.y} `;
+    }
+    ui.chainPath.setAttribute("d", d.trim());
+  }
+
+  function centerOf(el, rectWrap){
+    const r = el.getBoundingClientRect();
+    return { x:(r.left-rectWrap.left)+r.width/2, y:(r.top-rectWrap.top)+r.height/2 };
+  }
+  function isNextDayUTC(aKey, bKey){
+    return (parseKeyUTC(bKey) - parseKeyUTC(aKey)) === 86400000;
+  }
+
+  function getActiveActivity(){
+    const id = state.settings.activeActivityId;
+    return state.activities.find(a => a.id === id) || state.activities[0];
+  }
+
+  let modalDraft = null;
+
+  function openModal(addNew=false){
+    modalDraft = state.activities.map(a => ({
+      id: a.id,
+      name: a.name,
+      defaultGoal: a.defaultGoal,
+      _active: (a.id === state.settings.activeActivityId),
+    }));
+
+    if (addNew){
+      if (modalDraft.length >= 12){ toast("Max 12 activities."); return; }
+      modalDraft.push({ id: uid(), name: "New activity", defaultGoal: 10, _active:false });
+    }
+    renderModalList();
+    ui.modal.classList.add("show");
+    ui.modal.setAttribute("aria-hidden","false");
+    document.body.style.overflow = "hidden";
+    if (addNew) focusLastModalName();
+  }
+
+  function closeModal(){
+    ui.modal.classList.remove("show");
+    ui.modal.setAttribute("aria-hidden","true");
+    document.body.style.overflow = "";
+    modalDraft = null;
+  }
+
+  function focusLastModalName(){
+    setTimeout(() => {
+      const inputs = ui.modalList.querySelectorAll("input.mname");
+      const last = inputs[inputs.length-1];
+      if (last) { last.focus(); last.select(); }
+    }, 0);
+  }
+
+  function renderModalList(){
+    ui.modalList.innerHTML = "";
+    if (!modalDraft) return;
+
+    if (!modalDraft.some(a => a._active)) modalDraft[0]._active = true;
+
+    modalDraft.forEach((a) => {
+      const row = document.createElement("div");
+      row.className = "arow";
+      row.dataset.id = a.id;
+
+      const star = document.createElement("div");
+      star.className = "star" + (a._active ? " active" : "");
+      star.textContent = a._active ? "★" : "☆";
+      star.title = "Set as active";
+      star.addEventListener("click", () => {
+        modalDraft.forEach(x => x._active = (x.id === a.id));
+        renderModalList();
+      });
+
+      const name = document.createElement("input");
+      name.className = "mname";
+      name.type = "text";
+      name.value = a.name;
+
+      const goal = document.createElement("input");
+      goal.className = "mgoal";
+      goal.type = "number";
+      goal.min = "0";
+      goal.step = "1";
+      goal.value = String(a.defaultGoal ?? 0);
+
+      const trash = document.createElement("div");
+      trash.className = "trash";
+      trash.textContent = "🗑";
+      trash.title = "Delete";
+      trash.addEventListener("click", () => {
+        if (!modalDraft || modalDraft.length <= 1){ toast("Need at least 1 activity."); return; }
+        modalDraft = modalDraft.filter(x => x.id !== a.id);
+        if (!modalDraft.some(x => x._active)) modalDraft[0]._active = true;
+        renderModalList();
+      });
+
+      row.appendChild(star);
+      row.appendChild(name);
+      row.appendChild(goal);
+      row.appendChild(trash);
+      ui.modalList.appendChild(row);
+    });
+  }
+
+  function saveModal(){
+    if (!modalDraft) return;
+
+    const rows = Array.from(ui.modalList.querySelectorAll(".arow"));
+    const next = [];
+    let activeId = state.settings.activeActivityId;
+
+    rows.forEach((row) => {
+      const id = row.dataset.id;
+      const nameEl = row.querySelector("input.mname");
+      const goalEl = row.querySelector("input.mgoal");
+
+      const name = (nameEl?.value || "").trim() || "Activity";
+      const defaultGoal = clamp(toInt(goalEl?.value, 0), 0, 999999);
+
+      const isActive = row.querySelector(".star")?.classList.contains("active");
+      if (isActive) activeId = id;
+
+      next.push({ id, name, defaultGoal });
+    });
+
+    if (next.length === 0){ toast("Need at least 1 activity."); return; }
+    if (!next.some(a => a.id === activeId)) activeId = next[0].id;
+
+    state.activities = next;
+    state.settings.activeActivityId = activeId;
+
+    saveState();
+    closeModal();
+    rerender();
+    toast("Saved.");
+  }
+
+  function makeUTCDate(y, m, d){ return new Date(Date.UTC(y, m-1, d, 0,0,0,0)); }
+  function parseKeyUTC(key){
+    const [y,m,d] = key.split("-").map(Number);
+    return makeUTCDate(y,m,d);
+  }
+  function formatKeyUTC(dt){
+    const y = dt.getUTCFullYear();
+    const m = String(dt.getUTCMonth()+1).padStart(2,"0");
+    const d = String(dt.getUTCDate()).padStart(2,"0");
+    return `${y}-${m}-${d}`;
+  }
+  function addDaysUTC(dt, days){ return new Date(dt.getTime() + days*86400000); }
+  function dayOfWeekMonday0UTC(dt){ const js = dt.getUTCDay(); return (js + 6) % 7; }
+
+  function generateDateKeysBetweenUTC(startUTC, endUTC){
+    const out = [];
+    let cur = new Date(startUTC.getTime());
+    const endKey = formatKeyUTC(endUTC);
+    while (true){
+      const k = formatKeyUTC(cur);
+      out.push(k);
+      if (k === endKey) break;
+      cur = addDaysUTC(cur, 1);
+    }
+    return out;
+  }
+
+  function generateWeeksForYearUTC(year){
+    const yearStart = makeUTCDate(year,1,1);
+    const yearEnd = makeUTCDate(year,12,31);
+    const start = addDaysUTC(yearStart, -dayOfWeekMonday0UTC(yearStart));
+    const end = addDaysUTC(yearEnd, 6 - dayOfWeekMonday0UTC(yearEnd));
+
+    const weeks = [];
+    let cur = new Date(start.getTime());
+    while (cur <= end){
+      const week = [];
+      for (let i=0;i<7;i++){
+        week.push(formatKeyUTC(cur));
+        cur = addDaysUTC(cur, 1);
+      }
+      weeks.push(week);
+    }
+    return weeks;
+  }
+
+  function isoWeekNumberUTC(dateUTC){
+    const d = new Date(Date.UTC(dateUTC.getUTCFullYear(), dateUTC.getUTCMonth(), dateUTC.getUTCDate()));
+    const dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1));
+    return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  }
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(APP_KEY);
+      if (!raw) return { settings: {}, activities: [], records: {} };
+      const obj = JSON.parse(raw);
+      if (!obj || typeof obj !== "object") return { settings: {}, activities: [], records: {} };
+      return obj;
+    }catch(e){
+      return { settings: {}, activities: [], records: {} };
+    }
+  }
+  function saveState(){ localStorage.setItem(APP_KEY, JSON.stringify(state)); }
+
+  function toast(msg){
+    ui.toast.textContent = msg;
+    ui.toast.classList.add("show");
+    setTimeout(() => ui.toast.classList.remove("show"), 1200);
+  }
+
+  function pill(html){
+    const d = document.createElement("div");
+    d.className = "pill";
+    d.innerHTML = html;
+    return d;
+  }
+
+  function localDateKey(dt){
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth()+1).padStart(2,"0");
+    const d = String(dt.getDate()).padStart(2,"0");
+    return `${y}-${m}-${d}`;
+  }
+  function toInt(v, fallback){
+    const n = Number(v);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.trunc(n);
+  }
+  function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+  function formatInt(n){ return (n||0).toLocaleString("en-US"); }
+  function uid(){ return Math.random().toString(16).slice(2) + Date.now().toString(16); }
+})();
+</script>
+</body>
+</html>
